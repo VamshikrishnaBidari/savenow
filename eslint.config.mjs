@@ -25,6 +25,10 @@ const eslintConfig = [
     rules: {
       "no-console": "warn", // 👈 Customize rules here
       "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" } // ✅ Add this line
+      ],
     },
   },
 ];
