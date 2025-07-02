@@ -51,6 +51,12 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  useEffect(() => {
+    fetch('/api/health').catch(err => {
+      console.warn("Initial server ping failed, it might be waking up.", err);
+    });
+  }, []);
+
   // Update URL when platform changes
   useEffect(() => {
     const params = new URLSearchParams(searchParams);

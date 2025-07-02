@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       console.log('Calling external merge service...');
       // 3. Call the external merge service
       const axiosResponse = await axios.post(
-        `${process.env.NEXT_API_URL}/merge`,
+        `${process.env.API_URL}/api/v1/merge`,
         {
           videoUrl: videoFormatUrl,
           audioUrl: audioFormatUrl,

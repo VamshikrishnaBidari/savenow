@@ -1,6 +1,8 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import { Montserrat } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const montserrat = Montserrat({ 
   subsets: ['latin'],
@@ -36,10 +38,6 @@ export const metadata: Metadata = {
     url: 'https://savenow.me',
     siteName: 'SaveNow',
   },
-  twitter: {
-    card: 'summary_large_image',
-    site: '@savenow',
-  },
 };
 
 export default function RootLayout({
@@ -49,7 +47,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={montserrat.className}>{children}</body>
+      <body className={montserrat.className}>
+        {children}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }

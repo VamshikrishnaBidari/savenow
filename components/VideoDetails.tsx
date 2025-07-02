@@ -230,7 +230,7 @@ export default function VideoDetails({ mediaInfo, onReset }: MediaDetailsProps) 
           {/* --- Progress Bar --- */}
           {isDownloading && (
             <div className="w-full bg-gray-700 rounded-full h-2.5 mt-2 relative overflow-hidden">
-              {downloadProgress !== null && downloadProgress >= 0 ? (
+              {downloadProgress !== null && downloadProgress > 0 ? (
                 // Determinate bar (for direct downloads)
                 <div 
                   className="bg-blue-500 h-2.5 rounded-full transition-all duration-200 ease-linear"
@@ -299,7 +299,7 @@ export default function VideoDetails({ mediaInfo, onReset }: MediaDetailsProps) 
           {/* --- Progress Bar --- */}
           {isDownloading && (
             <div className="w-full bg-gray-700 rounded-full h-2.5 mt-2 relative overflow-hidden">
-              {downloadProgress !== null && downloadProgress >= 0 ? (
+              {downloadProgress !== null && downloadProgress > 0 ? (
                 // Determinate bar (for direct downloads)
                 <div 
                   className="bg-blue-500 h-2.5 rounded-full transition-all duration-200 ease-linear"
