@@ -2,14 +2,12 @@ import { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
 import InfoArticle from "@/components/InfoArticle";
 import StructuredData from "@/components/StructuredData";
-interface PageProps {
-  searchParams?: { [key: string]: string | string[] | undefined };
-}
-
 
 export async function generateMetadata({
   searchParams,
-}: PageProps): Promise<Metadata> {
+}: {
+  searchParams?: { [key: string]: string | string[] };
+}): Promise<Metadata> {
   const platform = searchParams?.platform === "youtube" ? "youtube" : "instagram";
 
   const titles = {
@@ -50,7 +48,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function Home({ searchParams }: PageProps) {
+export default async function Home({ searchParams }: {
+  searchParams?: { [key: string]: string | string[] };
+}) {
   const platform = (searchParams?.platform === "youtube" ? "youtube" : "instagram") as
     | "instagram"
     | "youtube";
