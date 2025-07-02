@@ -20,13 +20,13 @@ const eslintConfig = [
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
-  // {
-  //   files: ["**/*.ts", "**/*.tsx", "**/*.js"],
-  //   rules: {
-  //     "no-console": "warn", // 👈 Customize rules here
-  //     "@typescript-eslint/no-explicit-any": "off",
-  //   },
-  // },
+  {
+    files: ["**/*.ts", "**/*.tsx", "**/*.js"],
+    rules: {
+      "no-console": "warn", // 👈 Customize rules here
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
 ];
 
 export default eslintConfig;
