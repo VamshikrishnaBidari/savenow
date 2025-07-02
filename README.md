@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎬 SaveNow - YouTube & Instagram Reels Downloader
 
-## Getting Started
+A full-stack video downloader web app that allows users to paste YouTube or Instagram Reel URLs and download the content in various formats and resolutions.
 
-First, run the development server:
+> ✅ Built with performance, reliability, and user experience in mind — using Next.js, Express.js, yt-dlp, and FFmpeg.
+
+---
+
+## ✨ Features
+
+- 🔗 Paste and download **YouTube videos (up to 720p) with audio**
+- 📲 Download **Instagram Reels**
+- 🎚️ Choose from dynamically listed formats (video with audio or audio-only)
+- ⚡ Fast response — no media is stored on the server
+- 🧩 Uses `yt-dlp` + `ffmpeg` to merge video and audio on-demand
+- ☁️ Backend deployed on [Render](https://render.com)
+- 🛡️ Optimized for use on free hosting plans (no file storage)
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer       | Tech                                      |
+|-------------|--------------------------------------------|
+| Frontend    | Next.js 15 (App Router), Tailwind CSS      |
+| Backend     | Node.js, Express.js, yt-dlp, FFmpeg        |
+| Tools       | `youtube-dl-exec`, `fs-extra`, `tmp`, `child_process` |
+| Deployment  | Vercel (frontend), Render.com (backend)    |
+
+---
+
+## 🚀 Getting Started (Local Development)
+
+### 🔧 Prerequisites
+
+- Node.js ≥ 18.x
+- FFmpeg installed and available in your system PATH
+- Python 3.7+ installed (`python3` or `python` available globally)
+
+---
+
+### 📦 Clone and Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git clone https://github.com/yourusername/savenow.git
+cd savenow
+npm install
