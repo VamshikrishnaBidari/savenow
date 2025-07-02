@@ -4,10 +4,8 @@ import InfoArticle from "@/components/InfoArticle";
 import StructuredData from "@/components/StructuredData";
 
 export async function generateMetadata({
-  params: _params,
   searchParams,
 }: {
-  params: { [key: string]: string | string[] };
   searchParams?: { [key: string]: string | string[] };
 }): Promise<Metadata> {
   const platform = searchParams?.platform === "youtube" ? "youtube" : "instagram";
@@ -50,7 +48,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function Home({ searchParams }: {
+export default function Home({ searchParams }: {
   searchParams?: { [key: string]: string | string[] };
 }) {
   const platform = (searchParams?.platform === "youtube" ? "youtube" : "instagram") as
