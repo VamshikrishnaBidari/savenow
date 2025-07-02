@@ -1,16 +1,20 @@
-'use client';
+"use client";
 
-import { useState, useRef } from 'react';
-import { Clipboard, Search, Loader2 } from 'lucide-react';
+import { useState, useRef } from "react";
+import { Clipboard, Search, Loader2 } from "lucide-react";
 
 interface SearchBarProps {
   onSearch: (url: string) => void;
   isLoading: boolean;
-  platform: 'instagram' | 'youtube';
+  platform: "instagram" | "youtube";
 }
 
-export default function SearchBar({ onSearch, isLoading, platform }: SearchBarProps) {
-  const [inputValue, setInputValue] = useState('');
+export default function SearchBar({
+  onSearch,
+  isLoading,
+  platform,
+}: SearchBarProps) {
+  const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handlePaste = async () => {
@@ -21,7 +25,7 @@ export default function SearchBar({ onSearch, isLoading, platform }: SearchBarPr
         onSearch(text.trim());
       }
     } catch (err) {
-      console.error('Failed to read clipboard:', err);
+      console.error("Failed to read clipboard:", err);
       // Fallback: focus input for manual paste
       inputRef.current?.focus();
     }
@@ -38,15 +42,15 @@ export default function SearchBar({ onSearch, isLoading, platform }: SearchBarPr
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && inputValue.trim()) {
+    if (e.key === "Enter" && inputValue.trim()) {
       handleSearch();
     }
   };
 
   const getPlaceholder = () => {
-    return platform === 'instagram' 
-      ? 'Paste Instagram video URL here...' 
-      : 'Paste YouTube video URL here...';
+    return platform === "instagram"
+      ? "Paste Instagram video URL here..."
+      : "Paste YouTube video URL here...";
   };
 
   const shouldShowSearchIcon = inputValue.trim().length > 0 && !isLoading;
@@ -56,7 +60,7 @@ export default function SearchBar({ onSearch, isLoading, platform }: SearchBarPr
     <div className="relative w-full max-w-md">
       {/* Shadow effect */}
       <div className="absolute inset-0 bg-black/20 rounded-xl blur-sm transform translate-x-1 translate-y-1" />
-      
+
       {/* Main container */}
       <div className="relative bg-white rounded-xl shadow-xl overflow-hidden">
         <input
@@ -69,7 +73,7 @@ export default function SearchBar({ onSearch, isLoading, platform }: SearchBarPr
           className="w-full px-4 py-4 pr-16 text-gray-700 placeholder-gray-400 text-sm font-medium focus:outline-none"
           disabled={isLoading}
         />
-        
+
         {/* Action button */}
         <button
           onClick={shouldShowPasteIcon ? handlePaste : handleSearch}

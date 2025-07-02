@@ -28,20 +28,23 @@
   --color-chart-5: 27 87% 67%;
 
   /* Custom Theme Colors */
-  --color-primary-mint: 0 100% 73%;  /* #00ffb9 */
+  --color-primary-mint: 0 100% 73%; /* #00ffb9 */
   --color-primary-blue: 188 100% 39%; /* #0099c8 */
 
   /* Border Radius */
   --radius: 0.5rem;
 
   /* Font Families */
-  --font-montserrat: 'Montserrat', sans-serif;
+  --font-montserrat: "Montserrat", sans-serif;
 
   /* Background Images */
   --gradient-radial: radial-gradient(var(--tw-gradient-stops));
-  --gradient-conic: conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops));
-  --theme-gradient: radial-gradient(circle, #00FFE7 0%, #0099c8 100%);
-  --theme-gradient-linear: linear-gradient(135deg, #00FFE7 0%, #0099c8 100%);
+  --gradient-conic: conic-gradient(
+    from 180deg at 50% 50%,
+    var(--tw-gradient-stops)
+  );
+  --theme-gradient: radial-gradient(circle, #00ffe7 0%, #0099c8 100%);
+  --theme-gradient-linear: linear-gradient(135deg, #00ffe7 0%, #0099c8 100%);
 
   /* Animations */
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -51,12 +54,20 @@
 
   /* Keyframes */
   --keyframes-accordion-down: {
-    from: { height: 0 }
-    to: { height: var(--radix-accordion-content-height) }
+    from: {
+      height: 0;
+    }
+    to: {
+      height: var(--radix-accordion-content-height);
+    }
   };
   --keyframes-accordion-up: {
-    from: { height: var(--radix-accordion-content-height) }
-    to: { height: 0 }
+    from: {
+      height: var(--radix-accordion-content-height);
+    }
+    to: {
+      height: 0;
+    }
   };
 }
 
@@ -92,55 +103,55 @@
   .bg-gradient-radial {
     background-image: var(--gradient-radial);
   }
-  
+
   .bg-gradient-conic {
     background-image: var(--gradient-conic);
   }
-  
+
   .bg-theme-gradient {
     background-image: var(--theme-gradient);
   }
-  
+
   .bg-theme-gradient-linear {
     background-image: var(--theme-gradient-linear);
   }
-  
+
   .animate-accordion-down {
     animation: var(--animate-accordion-down);
   }
-  
+
   .animate-accordion-up {
     animation: var(--animate-accordion-up);
   }
-  
+
   .animate-spin-slow {
     animation: var(--animate-spin-slow);
   }
-  
+
   .animate-pulse-slow {
     animation: var(--animate-pulse-slow);
   }
-  
+
   .text-primary-mint {
     color: hsl(var(--color-primary-mint));
   }
-  
+
   .text-primary-blue {
     color: hsl(var(--color-primary-blue));
   }
-  
+
   .bg-primary-mint {
     background-color: hsl(var(--color-primary-mint));
   }
-  
+
   .bg-primary-blue {
     background-color: hsl(var(--color-primary-blue));
   }
-  
+
   .border-primary-mint {
     border-color: hsl(var(--color-primary-mint));
   }
-  
+
   .border-primary-blue {
     border-color: hsl(var(--color-primary-blue));
   }
@@ -174,7 +185,9 @@ body {
   color: hsl(var(--color-foreground));
   background: hsl(var(--color-background));
   font-family: var(--font-montserrat), sans-serif;
-  font-feature-settings: "rlig" 1, "calt" 1;
+  font-feature-settings:
+    "rlig" 1,
+    "calt" 1;
 }
 
 /* Info Article Styles */
@@ -303,7 +316,9 @@ body {
     transform: translateX(-100%);
   }
   100% {
-    transform: translateX(400%); /* Adjust this value based on the container width to ensure it slides fully across */
+    transform: translateX(
+      400%
+    ); /* Adjust this value based on the container width to ensure it slides fully across */
   }
 }
 

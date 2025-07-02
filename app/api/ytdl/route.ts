@@ -1,10 +1,10 @@
-import { NextResponse } from 'next/server';
-import { create } from 'youtube-dl-exec';
-import path from 'path';
+import { NextResponse } from "next/server";
+import { create } from "youtube-dl-exec";
+import path from "path";
 
 const ytDlpPath = path.resolve(
   process.cwd(),
-  'node_modules/youtube-dl-exec/bin/yt-dlp.exe'
+  "node_modules/youtube-dl-exec/bin/yt-dlp.exe",
 );
 
 // 👇 Create a custom instance with correct binary path
@@ -40,7 +40,7 @@ interface SanitizedFormat {
   qualityLabel: string;
   fileExtension: string;
   fileSize?: number;
-  type: 'video' | 'audio';
+  type: "video" | "audio";
   hasAudio: boolean;
   hasVideo: boolean;
   audioBitrate?: number;
@@ -61,15 +61,18 @@ export async function POST(request: Request) {
   try {
     const { url } = await request.json();
 
-    if (!url || typeof url !== 'string') {
-      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+    if (!url || typeof url !== "string") {
+      return NextResponse.json({ error: "URL is required" }, { status: 400 });
     }
 
     // Playlist detection
-    if (url.includes('list=')) {
+    if (url.includes("list=")) {
       return NextResponse.json(
-        { error: 'Playlist URLs are not supported yet. Please paste a single video link.' },
-        { status: 400 }
+        {
+          error:
+            "Playlist URLs are not supported yet. Please paste a single video link.",
+        },
+        { status: 400 },
       );
     }
 
@@ -81,8 +84,11 @@ export async function POST(request: Request) {
       // No 'format' key here - this is intentional
     });
 
-    if (!videoInfo || typeof videoInfo !== 'object') {
-      return NextResponse.json({ error: 'Could not retrieve video information.' }, { status: 500 });
+    if (!videoInfo || typeof videoInfo !== "object") {
+      return NextResponse.json(
+        { error: "Could not retrieve video information." },
+        { status: 500 },
+      );
     }
 
     const videoDetails = videoInfo as YtdlPayload;
@@ -95,18 +101,24 @@ export async function POST(request: Request) {
     for (const format of videoDetails.formats) {
       // Basic filtering for valid formats
       if (!format.url || !(format.filesize || format.filesize_approx)) continue;
-      if (format.format_note?.includes('storyboard') || format.ext === 'mhtml') continue;
+      if (format.format_note?.includes("storyboard") || format.ext === "mhtml")
+        continue;
 
-      const hasVideo = format.vcodec !== 'none';
-      const hasAudio = format.acodec !== 'none';
+      const hasVideo = format.vcodec !== "none";
+      const hasAudio = format.acodec !== "none";
 
-      if (hasAudio && !hasVideo && format.ext === 'm4a') {
+      if (hasAudio && !hasVideo && format.ext === "m4a") {
         // Category: Audio-only (M4A)
         bestAudioFormats.push(format);
       } else if (hasVideo && hasAudio) {
         // Category: Video with Audio
         videoWithAudioFormats.push(format);
-      } else if (hasVideo && !hasAudio && format.ext === 'mp4' && (format.height || 0) <= 720) {
+      } else if (
+        hasVideo &&
+        !hasAudio &&
+        format.ext === "mp4" &&
+        (format.height || 0) <= 720
+      ) {
         // Category: Video-only (MP4, <= 720p)
         const height = format.height || 0;
         const existing = uniqueVideoOnlyFormats.get(height);
@@ -129,36 +141,38 @@ export async function POST(request: Request) {
       ...topAudioFormats,
     ];
 
-    const sanitizedFormats: SanitizedFormat[] = finalFormats.map((format: YtdlFormat) => {
-      const hasVideo = format.vcodec !== 'none';
-      const hasAudio = format.acodec !== 'none';
-      let qualityLabel = 'Unknown';
+    const sanitizedFormats: SanitizedFormat[] = finalFormats.map(
+      (format: YtdlFormat) => {
+        const hasVideo = format.vcodec !== "none";
+        const hasAudio = format.acodec !== "none";
+        let qualityLabel = "Unknown";
 
-      if (hasVideo) {
-        // For video-only formats, label them as if they have audio because we will merge it.
-        if (!hasAudio) {
-          qualityLabel = `${format.height}p - Video & Audio (Merged)`;
-        } else {
-          qualityLabel = `${format.height}p - Video & Audio`;
+        if (hasVideo) {
+          // For video-only formats, label them as if they have audio because we will merge it.
+          if (!hasAudio) {
+            qualityLabel = `${format.height}p - Video & Audio (Merged)`;
+          } else {
+            qualityLabel = `${format.height}p - Video & Audio`;
+          }
+        } else if (hasAudio) {
+          qualityLabel = `Audio Only (${format.abr}kbps)`;
         }
-      } else if (hasAudio) {
-        qualityLabel = `Audio Only (${format.abr}kbps)`;
-      }
 
-      return {
-        formatId: format.format_id,
-        qualityLabel,
-        fileExtension: format.ext,
-        fileSize: format.filesize || format.filesize_approx,
-        type: hasVideo ? 'video' : 'audio',
-        hasAudio,
-        hasVideo,
-        audioBitrate: format.abr,
-        height: format.height,
-        // Mark for merging if it's video-only and not a pre-merged format
-        requiresMerge: hasVideo && !hasAudio,
-      };
-    });
+        return {
+          formatId: format.format_id,
+          qualityLabel,
+          fileExtension: format.ext,
+          fileSize: format.filesize || format.filesize_approx,
+          type: hasVideo ? "video" : "audio",
+          hasAudio,
+          hasVideo,
+          audioBitrate: format.abr,
+          height: format.height,
+          // Mark for merging if it's video-only and not a pre-merged format
+          requiresMerge: hasVideo && !hasAudio,
+        };
+      },
+    );
 
     const responsePayload: VideoInfoResponse = {
       videoId: videoDetails.id,
@@ -169,14 +183,20 @@ export async function POST(request: Request) {
     };
 
     return NextResponse.json(responsePayload);
-
   } catch (error) {
-    console.error('API Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    console.error("API Error:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred";
     // Provide a more user-friendly error message
-    if (errorMessage.includes('Unsupported URL')) {
-        return NextResponse.json({ error: 'The provided URL is not supported.' }, { status: 400 });
+    if (errorMessage.includes("Unsupported URL")) {
+      return NextResponse.json(
+        { error: "The provided URL is not supported." },
+        { status: 400 },
+      );
     }
-    return NextResponse.json({ error: 'Failed to process the request.', details: errorMessage }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to process the request.", details: errorMessage },
+      { status: 500 },
+    );
   }
 }

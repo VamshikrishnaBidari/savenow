@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: '**',   // wildcard to allow all hostnames
+        protocol: "https",
+        hostname: "**", // wildcard to allow all hostnames
       },
     ],
   },

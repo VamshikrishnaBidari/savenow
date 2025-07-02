@@ -20,12 +20,12 @@ A full-stack video downloader web app that allows users to paste YouTube or Inst
 
 ## 🛠️ Tech Stack
 
-| Layer       | Tech                                      |
-|-------------|--------------------------------------------|
-| Frontend    | Next.js 15 (App Router), Tailwind CSS      |
-| Backend     | Node.js, Express.js, yt-dlp, FFmpeg        |
-| Tools       | `youtube-dl-exec`, `fs-extra`, `tmp`, `child_process` |
-| Deployment  | Vercel (frontend), Render.com (backend)    |
+| Layer      | Tech                                                  |
+| ---------- | ----------------------------------------------------- |
+| Frontend   | Next.js 15 (App Router), Tailwind CSS                 |
+| Backend    | Node.js, Express.js, yt-dlp, FFmpeg                   |
+| Tools      | `youtube-dl-exec`, `fs-extra`, `tmp`, `child_process` |
+| Deployment | Vercel (frontend), Render.com (backend)               |
 
 ---
 
@@ -45,3 +45,4 @@ A full-stack video downloader web app that allows users to paste YouTube or Inst
 git clone https://github.com/yourusername/savenow.git
 cd savenow
 npm install
+```

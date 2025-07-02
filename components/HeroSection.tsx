@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import TypewriterText from './TypewriterText';
-import PlatformToggle from './PlatformToggle';
-import SearchBar from './SearchBar';
-import VideoDetails from './VideoDetails';
-import axios from 'axios';
-import { toast } from '@/hooks/use-toast';
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import TypewriterText from "./TypewriterText";
+import PlatformToggle from "./PlatformToggle";
+import SearchBar from "./SearchBar";
+import VideoDetails from "./VideoDetails";
+import axios from "axios";
+import { toast } from "@/hooks/use-toast";
 
 // 1. Unified MediaInfo interface to handle both YouTube and Instagram data
 interface MediaInfo {
-  platform: 'youtube' | 'instagram';
+  platform: "youtube" | "instagram";
   title: string;
   thumbnail: string;
   formats: {
@@ -25,7 +25,8 @@ interface MediaInfo {
   sourceUrl: string;
   videoId?: string; // YouTube-specific
   duration?: number; // YouTube-specific
-  entries?: { // Instagram carousel-specific
+  entries?: {
+    // Instagram carousel-specific
     thumbnail: string;
     title?: string;
     formats: {
@@ -39,11 +40,15 @@ interface MediaInfo {
 }
 
 interface HeroSectionProps {
-  initialPlatform?: 'instagram' | 'youtube';
+  initialPlatform?: "instagram" | "youtube";
 }
 
-export default function HeroSection({ initialPlatform = 'instagram' }: HeroSectionProps) {
-  const [selectedPlatform, setSelectedPlatform] = useState<'instagram' | 'youtube'>(initialPlatform);
+export default function HeroSection({
+  initialPlatform = "instagram",
+}: HeroSectionProps) {
+  const [selectedPlatform, setSelectedPlatform] = useState<
+    "instagram" | "youtube"
+  >(initialPlatform);
   const [isLoading, setIsLoading] = useState(false);
   // 2. Consolidated state for all media info
   const [mediaInfo, setMediaInfo] = useState<MediaInfo | null>(null);
@@ -52,7 +57,7 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    fetch('/api/health').catch(err => {
+    fetch("/api/health").catch((err) => {
       console.warn("Initial server ping failed, it might be waking up.", err);
     });
   }, []);
@@ -61,33 +66,43 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
     if (selectedPlatform !== initialPlatform) {
-      params.set('platform', selectedPlatform);
+      params.set("platform", selectedPlatform);
       router.push(`/?${params.toString()}`, { scroll: false });
     }
   }, [selectedPlatform, router, searchParams, initialPlatform]);
 
   const isValidYoutubeUrl = (url: string) => {
-    const youtubeRegex = /^(https?:\/\/)?(www\.)?(m\.)?(youtube\.com|youtu\.be)\/(watch\?v=|embed\/|v\/|shorts\/)?([a-zA-Z0-9_-]{11})(\S*)?$/;
+    const youtubeRegex =
+      /^(https?:\/\/)?(www\.)?(m\.)?(youtube\.com|youtu\.be)\/(watch\?v=|embed\/|v\/|shorts\/)?([a-zA-Z0-9_-]{11})(\S*)?$/;
     return youtubeRegex.test(url);
   };
 
   const isValidInstagramUrl = (url: string) => {
-    const instagramRegex = /(?:(?:http|https):\/\/)?(?:www\.)?(?:instagram\.com|instagr\.am)\/reel\/([a-zA-Z0-9_-]+)/;
+    const instagramRegex =
+      /(?:(?:http|https):\/\/)?(?:www\.)?(?:instagram\.com|instagr\.am)\/reel\/([a-zA-Z0-9_-]+)/;
     return instagramRegex.test(url);
   };
 
   const handleSearch = async (url: string) => {
     // Validate URL based on selected platform
-    if (selectedPlatform === 'youtube' && !isValidYoutubeUrl(url)) {
-      const errorMessage = 'Please enter a valid YouTube video URL.';
+    if (selectedPlatform === "youtube" && !isValidYoutubeUrl(url)) {
+      const errorMessage = "Please enter a valid YouTube video URL.";
       setError(errorMessage);
-      toast({ title: 'Invalid URL', description: errorMessage, variant: 'destructive' });
+      toast({
+        title: "Invalid URL",
+        description: errorMessage,
+        variant: "destructive",
+      });
       return;
     }
-    if (selectedPlatform === 'instagram' && !isValidInstagramUrl(url)) {
-      const errorMessage = 'Please enter a valid Instagram Reel URL.';
+    if (selectedPlatform === "instagram" && !isValidInstagramUrl(url)) {
+      const errorMessage = "Please enter a valid Instagram Reel URL.";
       setError(errorMessage);
-      toast({ title: 'Invalid URL. Paste Instagram Reel URL', description: errorMessage, variant: 'destructive' });
+      toast({
+        title: "Invalid URL. Paste Instagram Reel URL",
+        description: errorMessage,
+        variant: "destructive",
+      });
       return;
     }
 
@@ -95,13 +110,13 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
     setMediaInfo(null);
     setError(null);
 
-    if (selectedPlatform === 'youtube' && isValidYoutubeUrl(url)) {
+    if (selectedPlatform === "youtube" && isValidYoutubeUrl(url)) {
       try {
-        const response = await axios.post('/api/ytdl', { url });
+        const response = await axios.post("/api/ytdl", { url });
         // 3. Transform YouTube API response to the unified MediaInfo structure
         const youtubeData = response.data;
         setMediaInfo({
-          platform: 'youtube',
+          platform: "youtube",
           videoId: youtubeData.videoId,
           title: youtubeData.title,
           thumbnail: youtubeData.thumbnail,
@@ -111,19 +126,25 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
         });
         document.title = `Download "${youtubeData.title}" - SaveNow`;
       } catch (err: any) {
-        const errorMessage = err.response?.data?.error || 'Failed to process the video URL. Please try again.';
+        const errorMessage =
+          err.response?.data?.error ||
+          "Failed to process the video URL. Please try again.";
         setError(errorMessage);
-        toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+        toast({
+          title: "Error",
+          description: errorMessage,
+          variant: "destructive",
+        });
       } finally {
         setIsLoading(false);
       }
-    } else if (selectedPlatform === 'instagram' && isValidInstagramUrl(url)) {
+    } else if (selectedPlatform === "instagram" && isValidInstagramUrl(url)) {
       try {
-        const response = await axios.post('/api/instadl', { url });
+        const response = await axios.post("/api/instadl", { url });
         // 3. Transform Instagram API response to the unified MediaInfo structure
         const instaData = response.data;
         setMediaInfo({
-          platform: 'instagram',
+          platform: "instagram",
           title: instaData.title,
           thumbnail: instaData.thumbnail,
           formats: instaData.formats || [], // Ensure formats is always an array
@@ -132,9 +153,15 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
         });
         document.title = `Download "${instaData.title}" - SaveNow`;
       } catch (err: any) {
-        const errorMessage = err.response?.data?.error || 'Failed to process the video URL. Please try again.';
+        const errorMessage =
+          err.response?.data?.error ||
+          "Failed to process the video URL. Please try again.";
         setError(errorMessage);
-        toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+        toast({
+          title: "Error",
+          description: errorMessage,
+          variant: "destructive",
+        });
       } finally {
         setIsLoading(false);
       }
@@ -144,21 +171,22 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
   const handleReset = () => {
     setMediaInfo(null);
     setError(null);
-    document.title = 'SaveNow - Fast & Free Video Downloader'; // Reset title
+    document.title = "SaveNow - Fast & Free Video Downloader"; // Reset title
   };
 
   return (
     <>
       {/* 4. Update conditional rendering to use the single mediaInfo state */}
-      <div className={`${mediaInfo ? 'hidden' : 'min-h-[50vh]'} bg-theme-gradient flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden`}>
+      <div
+        className={`${mediaInfo ? "hidden" : "min-h-[50vh]"} bg-theme-gradient flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden`}
+      >
         <div className="w-full max-w-md space-y-6 text-center z-10">
-          
           {/* Conditional Rendering: Show Search or Results */}
           {!mediaInfo ? (
             <>
               {/* Platform Toggle */}
               <div className="flex justify-center">
-                <PlatformToggle 
+                <PlatformToggle
                   selectedPlatform={selectedPlatform}
                   onPlatformChange={(platform) => {
                     setSelectedPlatform(platform);
@@ -169,7 +197,7 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
 
               {/* Search Bar */}
               <div className="flex justify-center">
-                <SearchBar 
+                <SearchBar
                   onSearch={handleSearch}
                   isLoading={isLoading}
                   platform={selectedPlatform}
@@ -178,7 +206,7 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
 
               {/* Typewriter Text */}
               <div className="mt-12">
-                <TypewriterText 
+                <TypewriterText
                   text="SAVE NOW!"
                   className="text-4xl md:text-5xl lg:text-6xl font-black text-white font-montserrat tracking-wider"
                   speed={120}
@@ -193,10 +221,21 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
           {/* Loading Indicator */}
           {isLoading && (
             <div className="flex items-center justify-center space-x-2 text-white/80 pt-4">
-              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-              <span className="ml-3 text-sm font-medium">Processing your video...</span>
+              <div
+                className="w-2 h-2 bg-white rounded-full animate-bounce"
+                style={{ animationDelay: "0ms" }}
+              />
+              <div
+                className="w-2 h-2 bg-white rounded-full animate-bounce"
+                style={{ animationDelay: "150ms" }}
+              />
+              <div
+                className="w-2 h-2 bg-white rounded-full animate-bounce"
+                style={{ animationDelay: "300ms" }}
+              />
+              <span className="ml-3 text-sm font-medium">
+                Processing your video...
+              </span>
             </div>
           )}
 
@@ -211,15 +250,15 @@ export default function HeroSection({ initialPlatform = 'instagram' }: HeroSecti
       {/* Video Details Section */}
       {mediaInfo && (
         <>
-        <div className="bg-theme-gradient-linear w-full p-4 text-center">
-          <TypewriterText 
-            text="SAVE NOW!"
-            className="text-2xl md:text-3xl font-black text-white font-montserrat tracking-wider"
-            speed={120}
-            pauseDuration={3000}
-          />
-        </div>
-        <VideoDetails mediaInfo={mediaInfo} onReset={handleReset} />
+          <div className="bg-theme-gradient-linear w-full p-4 text-center">
+            <TypewriterText
+              text="SAVE NOW!"
+              className="text-2xl md:text-3xl font-black text-white font-montserrat tracking-wider"
+              speed={120}
+              pauseDuration={3000}
+            />
+          </div>
+          <VideoDetails mediaInfo={mediaInfo} onReset={handleReset} />
         </>
       )}
     </>

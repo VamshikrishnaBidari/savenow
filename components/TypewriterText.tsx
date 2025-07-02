@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 interface TypewriterTextProps {
   text: string;
@@ -9,13 +9,13 @@ interface TypewriterTextProps {
   pauseDuration?: number;
 }
 
-export default function TypewriterText({ 
-  text, 
-  className = '',
+export default function TypewriterText({
+  text,
+  className = "",
   speed = 150,
-  pauseDuration = 2000
+  pauseDuration = 2000,
 }: TypewriterTextProps) {
-  const [displayText, setDisplayText] = useState('');
+  const [displayText, setDisplayText] = useState("");
   const [isTyping, setIsTyping] = useState(true);
   const [showCursor, setShowCursor] = useState(true);
 
@@ -49,7 +49,7 @@ export default function TypewriterText({
 
   useEffect(() => {
     const cursorInterval = setInterval(() => {
-      setShowCursor(prev => !prev);
+      setShowCursor((prev) => !prev);
     }, 500);
 
     return () => clearInterval(cursorInterval);
@@ -58,11 +58,11 @@ export default function TypewriterText({
   return (
     <span className={className}>
       {displayText}
-      <span 
+      <span
         className={`inline-block w-1 ml-1 bg-white transition-opacity duration-100 ${
-          showCursor ? 'opacity-100' : 'opacity-0'
+          showCursor ? "opacity-100" : "opacity-0"
         }`}
-        style={{ height: '1em' }}
+        style={{ height: "1em" }}
       />
     </span>
   );
