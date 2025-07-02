@@ -9,8 +9,7 @@ interface PageProps {
 export async function generateMetadata({
   searchParams,
 }: PageProps): Promise<Metadata> {
-  const params = await searchParams;
-  const platform = params.platform === "youtube" ? "youtube" : "instagram";
+  const platform = searchParams.platform === "youtube" ? "youtube" : "instagram";
 
   const titles = {
     instagram:
@@ -51,8 +50,7 @@ export async function generateMetadata({
 }
 
 export default async function Home({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const platform = (params.platform === "youtube" ? "youtube" : "instagram") as
+  const platform = (searchParams.platform === "youtube" ? "youtube" : "instagram") as
     | "instagram"
     | "youtube";
 
