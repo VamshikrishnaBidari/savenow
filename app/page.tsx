@@ -4,7 +4,7 @@ import InfoArticle from "@/components/InfoArticle";
 import StructuredData from "@/components/StructuredData";
 
 export async function generateMetadata({
-  params,
+  params: _params,
   searchParams,
 }: {
   params: { [key: string]: string | string[] };
