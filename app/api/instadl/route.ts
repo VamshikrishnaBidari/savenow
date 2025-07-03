@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { create } from "youtube-dl-exec";
+import path from "path";
 
 // const ytDlpPath = path.resolve(
 //   process.cwd(),
 //   "node_modules/youtube-dl-exec/bin/yt-dlp.exe",
 // );
 
+const ytDlpPath = path.resolve(process.cwd(), "bin/yt-dlp");
+
 // 👇 Create a custom instance with correct binary path
-const youtubeDl = create('./bin/yt-dlp');
+const youtubeDl = create(ytDlpPath);
 
 const filterAndSortFormats = (formats: any[]) => {
   if (!formats) {
