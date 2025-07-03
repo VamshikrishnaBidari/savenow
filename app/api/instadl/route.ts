@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { create } from "youtube-dl-exec";
-import path from "path";
+import youtubeDl, { Payload } from "youtube-dl-exec";
+// import path from "path";
 
 // const ytDlpPath = path.resolve(
 //   process.cwd(),
 //   "node_modules/youtube-dl-exec/bin/yt-dlp.exe",
 // );
 
-const ytDlpPath = path.resolve(process.cwd(), "bin/yt-dlp");
+// const ytDlpPath = path.resolve(process.cwd(), "bin/yt-dlp");
 
 // 👇 Create a custom instance with correct binary path
-const youtubeDl = create(ytDlpPath);
+// const youtubeDl = create(ytDlpPath);
 
 const filterAndSortFormats = (formats: any[]) => {
   if (!formats) {
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       noWarnings: true,
       callHome: false,
       noCheckCertificates: true,
-    });
+    }) as Payload;
 
     if (!metadata) {
       return NextResponse.json(

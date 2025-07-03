@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { create } from "youtube-dl-exec";
-import path from "path";
+import youtubeDl from "youtube-dl-exec";
+// import path from "path";
 import axios from "axios";
 
-const ytDlpPath = path.resolve(
-  process.cwd(),
-  "node_modules/youtube-dl-exec/bin/yt-dlp.exe",
-);
+// const ytDlpPath = path.resolve(
+//   process.cwd(),
+//   "node_modules/youtube-dl-exec/bin/yt-dlp.exe",
+// );
 
-const youtubeDl = create(ytDlpPath);
+// const youtubeDl = create(ytDlpPath);
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
