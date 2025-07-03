@@ -1,8 +1,8 @@
 interface StructuredDataProps {
-  platform: "instagram" | "youtube";
+  platform?: "instagram" | "youtube";
 }
 
-export default function StructuredData({ platform }: StructuredDataProps) {
+export default function StructuredData({ platform = "instagram" }: StructuredDataProps) {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebApplication",

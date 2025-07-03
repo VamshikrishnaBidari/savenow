@@ -1,10 +1,10 @@
 import React from "react";
 
 interface InfoArticleProps {
-  platform: "instagram" | "youtube";
+  platform?: "instagram" | "youtube";
 }
 
-const InfoArticle: React.FC<InfoArticleProps> = ({ platform }) => {
+const InfoArticle: React.FC<InfoArticleProps> = ({ platform = "instagram" }) => {
   if (platform === "instagram") {
     return (
       <section className="mt-8 max-w-5xl mx-auto px-4">

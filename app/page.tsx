@@ -3,16 +3,18 @@ import HeroSection from "@/components/HeroSection";
 import InfoArticle from "@/components/InfoArticle";
 import StructuredData from "@/components/StructuredData";
 
+interface PageProps {
+  searchParams?: Promise<{ platform?: "instagram" | "youtube" }>;
+}
+
 export async function generateMetadata({
   searchParams,
-}: {
-  searchParams?: { [key: string]: string | string[] };
-}): Promise<Metadata> {
-  const platform = searchParams?.platform === "youtube" ? "youtube" : "instagram";
+}: PageProps): Promise<Metadata> {
+  const platform = (await searchParams)?.platform
 
   const titles = {
     instagram:
-      "Instagram Video Downloader - Download Instagram Videos, Photos & Reels | SaveNow",
+      "Instagram Video Downloader - Download Instagram Videos, & Reels | SaveNow",
     youtube:
       "YouTube Video Downloader - Download YouTube Videos & Shorts Free | SaveNow",
   };
@@ -24,36 +26,44 @@ export async function generateMetadata({
       "Free YouTube video downloader. Download YouTube videos, Shorts, and music in HD quality. Convert to MP3, MP4, WEBM formats. No software installation needed.",
   };
 
+    // Define a type for your platform keys to ensure type safety.
+  type Platform = keyof typeof titles;
+
+  // Check if the platform from the URL is a valid key.
+  const safePlatform =
+    platform && Object.keys(titles).includes(platform)
+      ? (platform as Platform)
+      : "youtube"; // Default to 'youtube' if the platform is invalid or missing.
+
+
   return {
-    title: titles[platform],
-    description: descriptions[platform],
+    title: titles[safePlatform],
+    description: descriptions[safePlatform],
     keywords:
-      platform === "instagram"
+      safePlatform === "instagram"
         ? "Instagram video downloader, Instagram photo downloader, Instagram reels downloader, IGTV downloader, Instagram carousel downloader"
         : "YouTube video downloader, YouTube shorts downloader, YouTube to MP3, YouTube to MP4, free video downloader",
     openGraph: {
-      title: titles[platform],
-      description: descriptions[platform],
+      title: titles[safePlatform],
+      description: descriptions[safePlatform],
       type: "website",
-      url: `https://savenow.me${platform === "youtube" ? "?platform=youtube" : ""}`,
+      url: `https://savenow.me${safePlatform === "youtube" ? "?platform=youtube" : ""}`,
     },
     twitter: {
       card: "summary_large_image",
-      title: titles[platform],
-      description: descriptions[platform],
+      title: titles[safePlatform],
+      description: descriptions[safePlatform],
     },
     alternates: {
-      canonical: `https://savenow.me${platform === "youtube" ? "?platform=youtube" : ""}`,
+      canonical: `https://savenow.me${safePlatform === "youtube" ? "?platform=youtube" : ""}`,
     },
   };
 }
 
-export default function Home({ searchParams }: {
-  searchParams?: { [key: string]: string | string[] };
-}) {
-  const platform = (searchParams?.platform === "youtube" ? "youtube" : "instagram") as
-    | "instagram"
-    | "youtube";
+export default async function Home({ searchParams }: PageProps) {
+  
+  const params = await searchParams;
+  const platform = params?.platform;
 
   return (
     <>
