@@ -62,10 +62,17 @@ export default function HeroSection({
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    fetch("/api/health").catch((err) => {
-      console.warn("Initial server ping failed, it might be waking up.", err);
+    // Ping the backend's health check endpoint to wake it up if it's sleeping.
+    // This improves the user experience for the first search request.
+    const healthCheckUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/health`;
+    fetch(healthCheckUrl).catch((err) => {
+      // It's common for this to fail if the server is cold-starting, so we just log it.
+      console.warn(
+        "Backend health check ping failed. Server might be waking up.",
+        err,
+      );
     });
-  }, []);
+  }, []); 
 
   // Update URL when platform changes
   useEffect(() => {
