@@ -1,18 +1,6 @@
 import { NextResponse } from "next/server";
 import youtubeDl from "youtube-dl-exec";
-// import path from "path";
 
-// const ytDlpPath = path.resolve(
-//   process.cwd(),
-//   "node_modules/youtube-dl-exec/bin/yt-dlp.exe",
-// );
-
-// const ytDlpPath = path.resolve(process.cwd(), "bin/yt-dlp");
-
-// 👇 Create a custom instance with correct binary path
-// const youtubeDl = youtubedl
-
-// Define a type for the raw format from youtube-dl-exec
 interface YtdlFormat {
   url: string;
   filesize?: number;
@@ -168,6 +156,7 @@ export async function POST(request: Request) {
           type: hasVideo ? "video" : "audio",
           hasAudio,
           hasVideo,
+          url: format.url,
           audioBitrate: format.abr,
           height: format.height,
           // Mark for merging if it's video-only and not a pre-merged format

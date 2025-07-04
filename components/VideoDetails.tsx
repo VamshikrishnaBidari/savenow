@@ -14,9 +14,14 @@ interface MediaInfo {
     formatId: string;
     qualityLabel: string;
     fileExtension: string;
+    type?: "video" | "audio";
+    hasAudio?: boolean;
+    hasVideo?: boolean;
     fileSize?: number;
+    url?: string;
+    audioBitrate?: number;
+    height?: number;
     requiresMerge?: boolean; // Specific to YouTube
-    url?: string; // Specific to Instagram
   }[];
   videoId?: string; // Specific to YouTube
   duration?: number; // Specific to YouTube
@@ -70,85 +75,41 @@ export default function VideoDetails({
     });
 
     try {
-      // Handle Instagram download (direct link)
-      if (mediaInfo.platform === "instagram" && format.url) {
-        try {
-          // Fetch the video data as a blob
-          const response = await fetch(format.url);
-          if (!response.ok) {
-            throw new Error(
-              `Failed to fetch file: ${response.status} ${response.statusText}`,
-            );
-          }
-          const blob = await response.blob();
+      // SCENARIO 1: YouTube video that requires merging on the backend
+      if (mediaInfo.platform === "youtube" && format.requiresMerge) {
+        // Find the best audio format provided by the backend
+        const audioFormat = mediaInfo.formats.find(
+          (f) => f.type === "audio" && f.fileExtension === "m4a",
+        );
 
-          // Create a temporary URL for the blob
-          const blobUrl = window.URL.createObjectURL(blob);
-
-          // Create a temporary anchor element to trigger the download
-          const a = document.createElement("a");
-          a.style.display = "none";
-          a.href = blobUrl;
-          a.download = `SaveNow_${mediaInfo.title.replace(/[\\/:*?"<>|]/g, "_")}.${format.fileExtension}`;
-
-          document.body.appendChild(a);
-          a.click();
-
-          // Clean up by revoking the blob URL and removing the anchor
-          window.URL.revokeObjectURL(blobUrl);
-          a.remove();
-
-          toast({
-            title: "Download Started",
-            description: "Your file is downloading.",
-          });
-        } catch (fetchError) {
-          console.error(
-            "Direct fetch failed, falling back to opening in new tab.",
-            fetchError,
-          );
-          toast({
-            title: "Direct Download Failed",
-            description:
-              "Opening video in a new tab as a fallback. You can save it from there.",
-            variant: "destructive",
-          });
-          // Fallback: Open the URL in a new tab if the fetch fails (e.g., due to CORS)
-          window.open(format.url, "_blank");
-        } finally {
-          setIsDownloading(false);
-          setDownloadProgress(null);
+        if (!audioFormat || !audioFormat.url) {
+          throw new Error("Could not find a suitable audio track for merging.");
         }
-        return;
-      }
 
-      // Handle YouTube download (server-side processing)
-      if (mediaInfo.platform === "youtube" && mediaInfo.videoId) {
-        const encodedTitle = encodeURIComponent(mediaInfo.title);
-        const searchParams = new URLSearchParams({
-          videoId: mediaInfo.videoId,
-          formatId: selectedFormatId,
-          title: encodedTitle,
-          ext: format.fileExtension,
-          requiresMerge: format.requiresMerge ? "true" : "false",
-        });
-
-        const downloadUrl = `/api/download?${searchParams.toString()}`;
-        const response = await fetch(downloadUrl);
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/merge`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              videoUrl: format.url,
+              audioUrl: audioFormat.url,
+              title: mediaInfo.title,
+            }),
+          },
+        );
 
         if (!response.ok || !response.body) {
-          const errorData = await response.json().catch(() => ({
-            error: "An unknown error occurred during download.",
-          }));
+          const errorData = await response.json().catch(() => ({}));
           throw new Error(
-            errorData.error || `HTTP error! status: ${response.status}`,
+            errorData.error || `Backend merge service failed.`,
           );
         }
-
+        
+        // Since merged files have a known size from the backend, we can show progress.
         const contentLength = response.headers.get("Content-Length");
         const totalSize = contentLength ? parseInt(contentLength, 10) : 0;
         let receivedSize = 0;
-
         const reader = response.body.getReader();
         const chunks: Uint8Array[] = [];
 
@@ -161,29 +122,47 @@ export default function VideoDetails({
             const progress = Math.round((receivedSize / totalSize) * 100);
             setDownloadProgress(progress);
           } else {
-            setDownloadProgress(-1); // Indeterminate state
+            setDownloadProgress(-1); // Indeterminate if no content length
           }
         }
-
-        toast({
-          title: "Download Complete",
-          description: "Finalizing file...",
-        });
-
-        const blob = new Blob(chunks);
-        const url = window.URL.createObjectURL(blob);
+        
+        const blob = new Blob(chunks, { type: "video/mp4" });
+        const blobUrl = window.URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
+        a.href = blobUrl;
+        a.download = `SaveNow_${mediaInfo.title.replace(/[\\/:*?"<>|]/g, "_")}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(blobUrl);
+
+      } else {
+        // SCENARIO 2 & 3: Direct download (Instagram or non-merged YouTube)
+        if (!format.url) {
+          throw new Error("No direct download URL available for this format.");
+        }
+        
+        // Use client-side fetch to bypass potential CORS issues with direct linking
+        const response = await fetch(format.url);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch file: ${response.statusText}`);
+        }
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
         a.download = `SaveNow_${mediaInfo.title.replace(/[\\/:*?"<>|]/g, "_")}.${format.fileExtension}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        window.URL.revokeObjectURL(url);
-      } else {
-        throw new Error(
-          "Unsupported platform or missing required information for download.",
-        );
+        window.URL.revokeObjectURL(blobUrl);
       }
+
+      toast({
+        title: "Download Started",
+        description: "Your file should be in your downloads folder.",
+      });
+
     } catch (error: any) {
       console.error("Download failed:", error);
       toast({

@@ -18,9 +18,14 @@ interface MediaInfo {
     formatId: string;
     qualityLabel: string;
     fileExtension: string;
+    type?: "video" | "audio";
+    hasAudio?: boolean;
+    hasVideo?: boolean;
     fileSize?: number;
-    requiresMerge?: boolean; // YouTube-specific
-    url?: string; // Instagram-specific
+    url?: string;
+    audioBitrate?: number;
+    height?: number;
+    requiresMerge?: boolean; // Instagram-specific
   }[];
   sourceUrl: string;
   videoId?: string; // YouTube-specific
@@ -112,7 +117,7 @@ export default function HeroSection({
 
     if (selectedPlatform === "youtube" && isValidYoutubeUrl(url)) {
       try {
-        const response = await axios.post("/api/ytdl", { url });
+        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/media-info/youtube`, { url });
         // 3. Transform YouTube API response to the unified MediaInfo structure
         const youtubeData = response.data;
         setMediaInfo({
@@ -140,7 +145,7 @@ export default function HeroSection({
       }
     } else if (selectedPlatform === "instagram" && isValidInstagramUrl(url)) {
       try {
-        const response = await axios.post("/api/instadl", { url });
+        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/media-info/instagram`, { url });
         // 3. Transform Instagram API response to the unified MediaInfo structure
         const instaData = response.data;
         setMediaInfo({
