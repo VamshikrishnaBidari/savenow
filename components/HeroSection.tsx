@@ -7,7 +7,9 @@ import PlatformToggle from "./PlatformToggle";
 import SearchBar from "./SearchBar";
 import VideoDetails from "./VideoDetails";
 import axios from "axios";
+import ytdl from "ytdl-core";
 import { toast } from "@/hooks/use-toast";
+import { get } from "http";
 
 // 1. Unified MediaInfo interface to handle both YouTube and Instagram data
 interface MediaInfo {
@@ -60,6 +62,23 @@ export default function HeroSection({
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const getVideoInfo = async (videoUrl: string) => {
+  try {
+      const res = await fetch(`/api/info?url=${encodeURIComponent(videoUrl)}`);
+      const data = await res.json();
+
+      if (res.ok) {
+        console.log('Video metadata:', data);
+        console.log('CDN video URL:', data.videoStreams?.[0]?.url);
+        console.log('CDN audio URL:', data.audioStreams?.[0]?.url);
+      } else {
+        console.error('Error from API:', data.error);
+      }
+    } catch (err) {
+      console.error('Network error:', err);
+    }
+  };
 
   useEffect(() => {
     // Ping the backend's health check endpoint to wake it up if it's sleeping.
@@ -124,6 +143,11 @@ export default function HeroSection({
 
     if (selectedPlatform === "youtube" && isValidYoutubeUrl(url)) {
       try {
+        try {
+          await getVideoInfo(url);
+        } catch (error) {
+          console.error("Error fetching ytdl-core info:", error);
+        }
         const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/media-info/youtube`, { url });
         // 3. Transform YouTube API response to the unified MediaInfo structure
         const youtubeData = response.data;
